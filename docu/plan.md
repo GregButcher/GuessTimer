@@ -28,9 +28,10 @@ for decisions still pending. Each phase ends in something runnable/testable.
 **Done when:** bad configs/manifests produce clear errors; good ones load.
 
 ## Phase 2 – Scoring
-- [ ] `scoring.py`: normalised exponential `decay()`, `year_score()`, `haversine_km()`,
-      `location_score()`, `rank_players()`, `scoring_disclaimer()` (lobby text built from τ values).
-- [ ] Tests: exact hit = 100, worst case (full slider range / antipode) = 0, round-up,
+- [x] `scoring.py`: normalised exponential `decay()`, `year_score()`, `haversine_km()`,
+      `location_score()`, `score_guess()` (incomplete guess → invalid, 0 + 0), `rank_players()`,
+      `scoring_disclaimer()` (lobby text built from τ values), `ScoringRules.from_config()`.
+- [x] Tests: exact hit = 100, worst case (full slider range / antipode) = 0, round-up,
       clamping, the example values in architecture §10, ties share position.
 
 **Done when:** all scoring tests pass.
