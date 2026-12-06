@@ -179,8 +179,9 @@ function renderControls() {
     "btn-end": phase === "guessing",
     "btn-reveal": phase === "guesses_shown",
     "btn-scoreboard": phase === "answer_revealed",
-    "btn-next": (phase === "answer_revealed" || phase === "round_scoreboard") && !last,
-    "btn-final": (phase === "answer_revealed" || phase === "round_scoreboard") && last,
+    // After the reveal the host always goes through the scoreboard first.
+    "btn-next": phase === "round_scoreboard" && !last,
+    "btn-final": phase === "round_scoreboard" && last,
     "btn-reveal-rank": phase === "final_reveal",
     "btn-new": phase === "finished",
   };

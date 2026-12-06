@@ -23,9 +23,23 @@
 .year-row { display: flex; align-items: center; gap: 8px; flex: 1 1 360px; }
 .year-row input[type="range"] { flex: 1; accent-color: var(--gold); min-width: 120px; }
 .year-row input[type="range"].unset { opacity: .5; }
-#year-value { min-width: 7ch; font-size: 1.8em; font-weight: 700; color: var(--gold); text-align: center; font-variant-numeric: tabular-nums; }
+/* Fixed sizes for the label and hint, so the slider keeps its length when their text changes. */
+#year-value {
+  flex: none;
+  width: 9rem;
+  height: 2.6rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.8em;
+  font-weight: 700;
+  color: var(--gold);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
 #year-value.unset { font-size: .95em; font-weight: 400; color: var(--muted); }
-.submit-row { display: flex; align-items: center; gap: 12px; }
+.submit-row { display: flex; align-items: center; gap: 12px; flex: none; }
+#guess-hint { width: 15rem; text-align: right; }
 
 @media (max-width: 800px) {
   .guess-layout {
@@ -38,5 +52,6 @@
   .year-row { flex-wrap: wrap; flex-basis: 100%; }
   #year-value { order: -1; width: 100%; }
   .submit-row { width: 100%; justify-content: space-between; }
+  #guess-hint { width: auto; text-align: left; }
   .submit-row button { white-space: nowrap; }
 }

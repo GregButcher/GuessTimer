@@ -165,7 +165,7 @@ so the folder also contains a manifest **`pictures.json`** (decided). `title` an
                            GUESSES_SHOWN                       │ (more pictures left)
                                │ host: Reveal answer           │
                                ▼                               │
-                           ANSWER_REVEALED ──── host: Next ────┤
+                           ANSWER_REVEALED                     │
                                │ host: Show scoreboard         │
                                ▼                               │
                            ROUND_SCOREBOARD ── host: Next ─────┘
@@ -183,7 +183,7 @@ so the folder also contains a manifest **`pictures.json`** (decided). `title` an
 | `LOBBY` | Name entry → "waiting for host", short scoring disclaimer (§10) | Joined players, join URL, scoring disclaimer | **Start game** (≥ 1 player) |
 | `GUESSING` | Picture, map, year slider, timer, **Submit** | Picture, big countdown, who has submitted (not their guesses) | (optional) End round early |
 | `GUESSES_SHOWN` | Picture + description, all players' years on a timeline, all markers on the map | Same | **Reveal answer** |
-| `ANSWER_REVEALED` | + correct year on timeline, correct location on map, lines from each guess to it, points per player | Same | **Show scoreboard**, **Next picture** |
+| `ANSWER_REVEALED` | + correct year on timeline, correct location on map, lines from each guess to it, points per player | Same | **Show scoreboard** only – the host always goes through the scoreboard |
 | `ROUND_SCOREBOARD` | Ranking: round points + total, position changes | Same | **Next picture** / **Final results** |
 | `FINAL_REVEAL` | Final scoreboard filling in one row at a time, last place first, winner last | Same | **Reveal next** (one press per player) |
 | `FINISHED` | Full final scoreboard, winner highlight 🎄 | Same | (optional) **New game** |
