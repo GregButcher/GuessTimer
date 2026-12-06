@@ -285,7 +285,8 @@ All messages are JSON: `{"type": "<name>", ...payload}`.
 | `next_picture` | ANSWER_REVEALED / ROUND_SCOREBOARD |
 | `show_final` | after the last picture |
 | `reveal_next_rank` | FINAL_REVEAL |
-| `kick_player` `player_id` | LOBBY (nice to have) |
+| `kick_player` `player_id` | LOBBY |
+| `new_game` | FINISHED – back to the lobby, same players, scores reset |
 
 **Server → clients**
 
@@ -314,6 +315,10 @@ Sending a full snapshot on every transition keeps the clients simple and makes r
 * **Reconnect**: the server keeps the player record when the socket drops; rejoining with the
   same `token` restores the seat and score. Disconnected players are shown greyed-out.
 * **Late join**: only allowed in `LOBBY` (decided); afterwards only reconnects with a known token.
+* **Leaving the lobby**: a player who disconnects in the lobby keeps their seat (page refresh
+  works), but players still disconnected when the host presses **Start** are removed from the game.
+* **Round with nobody connected**: if every player is disconnected the round waits for the
+  timer instead of closing immediately.
 * Each Windows account has its own browser profile, so the reconnect token in `localStorage`
   is per player even though everyone uses the same machine.
 * **"Everyone submitted"** counts *connected* players only, so one dropped phone does not

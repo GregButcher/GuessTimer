@@ -37,13 +37,14 @@ for decisions still pending. Each phase ends in something runnable/testable.
 **Done when:** all scoring tests pass.
 
 ## Phase 3 – Game state machine
-- [ ] `game.py`: `Game` class with phases (`LOBBY … FINISHED`), player registry
+- [x] `game.py`: `Game` class with phases (`LOBBY … FINISHED`), player registry
       (join/reconnect/disconnect, colours, `max_players`), guess drafts and submissions,
       round closing (timeout / all submitted), score accumulation, final reveal order.
-- [ ] Every action validates the current phase and returns an error otherwise.
-- [ ] Clock injected so tests can fast-forward time.
-- [ ] Tests: full 3-round game, early end, timeout with/without drafts, invalid actions,
-      reconnect keeps score, game-full rejection.
+      Also: host `end_round`, `kick_player` (lobby), `new_game` (after FINISHED).
+- [x] Every action validates the current phase and raises `GameError(code, message)` otherwise.
+- [x] Clock injected so tests can fast-forward time; server calls `check_timer()` periodically.
+- [x] Tests: full 3-round game, early end, timeout with/without drafts, invalid actions,
+      reconnect keeps score, game-full rejection, ties in the final reveal.
 
 **Done when:** a whole game can be played in a unit test without any network.
 
