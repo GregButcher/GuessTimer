@@ -28,6 +28,11 @@ def create_app(config: Config, host_key: str, pictures: List[Picture]) -> FastAP
     def host_page() -> FileResponse:
         return FileResponse(WEB_DIR / "host" / "index.html")
 
+    @app.get("/favicon.ico", include_in_schema=False)
+    def favicon() -> FileResponse:
+        # Browsers request /favicon.ico automatically; answer with the SVG icon.
+        return FileResponse(WEB_DIR / "shared" / "favicon.svg", media_type="image/svg+xml")
+
     @app.get("/api/health")
     def health() -> dict:
         return {"status": "ok", "version": __version__}
