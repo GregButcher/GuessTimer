@@ -197,12 +197,15 @@ Rules:
 
 ## 8. Timer
 
-* The server stores the round deadline (`time.monotonic()` based) and runs one asyncio task
-  per round.
-* It broadcasts `timer` messages with `remaining_seconds` once per second to all clients.
-  Clients just display the latest value → no clock-sync problems between devices.
-* When remaining time hits 0 (or every connected player has submitted) the round closes,
-  the task is cancelled and the state moves to `GUESSES_SHOWN`.
+* The game stores the round deadline (`time.monotonic()` based).
+* One background asyncio task (the *ticker*, started with the app) checks the game every
+  200 ms: it closes the round when time is up and broadcasts a `timer` message with
+  `remaining_seconds` whenever the displayed second changes. Clients just display the latest
+  value → no clock-sync problems between devices.
+* When remaining time hits 0 (or every connected player has submitted) the round closes and
+  the state moves to `GUESSES_SHOWN`.
+* All game actions and broadcasts run under one asyncio lock, so the ticker and incoming
+  messages never interleave.
 
 ## 9. Guess submission and validity
 
@@ -250,7 +253,9 @@ x_max = π · R ≈ 20 015 km                    # distance to the antipode
 Example (τ = 2000 km): 0 → 100, 100 km → 96, 500 km → 78, 1 000 km → 61, 2 500 km → 29,
 5 000 km → 9, antipode → 0.
 
-* Because of the round-up rule, every guess except the exact worst case earns at least 1 point.
+* Because of the round-up rule, every guess except the exact worst case earns at least 1 point,
+  and guesses very close to the answer still get the full 100 (with τ = 2000 km anything
+  within ~10 km; with τ = 15 years only the exact year).
 * τ values are configurable so the steepness can be tuned after a test game.
 * **Lobby disclaimer** (shown on player and host lobby screens), with the default settings:
   *"Scoring: up to 100 points for the year and 100 for the location per picture. Points drop
@@ -288,25 +293,40 @@ All messages are JSON: `{"type": "<name>", ...payload}`.
 | `kick_player` `player_id` | LOBBY |
 | `new_game` | FINISHED – back to the lobby, same players, scores reset |
 
+Incoming messages are validated strictly (`protocol.py`): unknown types or fields, a year sent
+as a string, or messages over 4 KB are answered with an `error` (`bad_message`).
+
 **Server → clients**
 
 | type | payload |
 |---|---|
-| `welcome` | `player_id`, `token`, `color`, config subset (`year_min`, `year_max`, `round_time_seconds`) |
-| `error` | `code` (`game_full`, `name_taken`, `game_running`, `invalid_action`), `message` |
-| `state` | Full snapshot of the current phase (sent on every transition and on (re)connect): phase, round index / total, players (name, color, connected, submitted), plus phase-specific data below. |
-| `timer` | `remaining_seconds` |
-| `player_submitted` | `player_id` (host + players can show "4/6 submitted") |
+| `welcome` | `player_id`, `token`, `name`, `color` – sent to a player after a successful join/reconnect. |
+| `error` | `code`, `message` – only to the sender. Codes: `bad_message`, `not_joined`, `already_joined`, `invalid_name`, `name_taken`, `game_full`, `game_running`, `invalid_action`, `invalid_guess`, `already_submitted`, `unknown_player`, `no_players`, `unauthorized`, `kicked`, `replaced`. |
+| `state` | Full snapshot (sent to everyone after every change and on (re)connect), see below. |
+| `timer` | `remaining_seconds` – sent whenever the displayed second changes. |
 
-Phase-specific `state` payload:
-* `GUESSING`: `image_url` (with cache-buster), own submitted guess if any.
-* `GUESSES_SHOWN`: `title`, `description`, list of `{player_id, year, lat, lon, valid}`.
-* `ANSWER_REVEALED`: + `answer {year, lat, lon}`, per-player `{year_score, location_score, distance_km, round_total}`.
-* `ROUND_SCOREBOARD`: ranking with `round_points`, `total`, `position`, `previous_position`.
-* `FINAL_REVEAL`/`FINISHED`: ranking with only the already-revealed rows.
+Who has submitted is part of every `state` (`players[].submitted`), so there is no separate
+"player submitted" message.
+
+`state` always contains `phase`, `settings` (`year_min`, `year_max`, `round_time_seconds`,
+`map_tile_url`, `scoring_disclaimer`), `round {number, total}`, `remaining_seconds` and
+`players [{id, name, color, connected, submitted}]`. Depending on the phase it adds:
+
+| Key | Phases | Content |
+|---|---|---|
+| `picture` | GUESSING … ROUND_SCOREBOARD | `image_url` (`/api/round-image?round=<index>`); `title`, `description` only from GUESSES_SHOWN on |
+| `guesses` | GUESSES_SHOWN … ROUND_SCOREBOARD | `[{player_id, valid, year, lat, lon}]` – coordinates/year `null` for invalid guesses |
+| `answer` | ANSWER_REVEALED, ROUND_SCOREBOARD | `{year, lat, lon}` |
+| `results` | ANSWER_REVEALED, ROUND_SCOREBOARD | `[{player_id, valid, year_score, location_score, total, year_diff, distance_km}]` |
+| `scoreboard` | ROUND_SCOREBOARD | ranking `[{player_id, position, previous_position, round_points, total}]` |
+| `final` | FINAL_REVEAL, FINISHED | `{player_count, revealed: [{player_id, position, total}]}` in reveal order (last place first) |
+| `you` | player screens only | `{player_id, guess}` – own current draft/submission while GUESSING (restores a reloaded page) |
 
 Sending a full snapshot on every transition keeps the clients simple and makes reconnects
-(page refresh, phone screen lock) work automatically.
+(page refresh) work automatically.
+
+**Close codes:** `4401` wrong host key, `4403` kicked by the host, `4409` the same player
+opened the game in another window (the older window is closed, the newer one keeps the seat).
 
 ## 12. Players and connections
 

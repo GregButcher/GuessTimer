@@ -1,6 +1,22 @@
 import json
+import shutil
+from pathlib import Path
 
 import pytest
+
+SAMPLES_DIR = Path(__file__).resolve().parent.parent / "samples" / "pictures"
+
+
+@pytest.fixture
+def two_picture_dir(tmp_path):
+    """A picture folder with the first two sample pictures and their manifest entries."""
+    folder = tmp_path / "two_pictures"
+    folder.mkdir()
+    manifest = json.loads((SAMPLES_DIR / "pictures.json").read_text(encoding="utf-8"))[:2]
+    for item in manifest:
+        shutil.copy(SAMPLES_DIR / item["file"], folder / item["file"])
+    (folder / "pictures.json").write_text(json.dumps(manifest), encoding="utf-8")
+    return folder
 
 
 @pytest.fixture

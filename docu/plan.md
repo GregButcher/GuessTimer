@@ -49,13 +49,15 @@ for decisions still pending. Each phase ends in something runnable/testable.
 **Done when:** a whole game can be played in a unit test without any network.
 
 ## Phase 4 – Server & protocol
-- [ ] `protocol.py`: Pydantic models for every message in architecture §11.
-- [ ] `connections.py`: player sockets, host sockets, broadcast helpers, per-recipient snapshots
-      (e.g. answer hidden until reveal).
-- [ ] `server.py`: routes `/`, `/host`, `/static`, `/api/round-image`; `/ws/player`, `/ws/host`;
-      host-key authentication (random key per start unless configured); per-round asyncio
-      timer task broadcasting `timer`.
-- [ ] Integration test with `TestClient`: host + 2 players, 2 pictures, end-to-end.
+- [x] `protocol.py`: Pydantic models for every incoming message (strict types, 4 KB limit) and
+      the per-recipient `state` snapshot builder (answer hidden until reveal, etc.).
+- [x] `connections.py`: player sockets, host sockets, per-socket send locks, broadcast helpers.
+- [x] `server.py`: routes `/`, `/host`, `/static`, `/api/round-image`; `/ws/player`, `/ws/host`;
+      host-key authentication (random key per start unless configured); one background ticker
+      that closes rounds on timeout and broadcasts `timer`; one lock around all game actions.
+- [x] Integration test with `TestClient`: host + 2 players, 2 pictures, end-to-end; plus auth,
+      kick, reconnect, second window, bad messages. `pytest-timeout` guards against hangs.
+- [x] Checked against a real running server with a scripted `websockets` client.
 
 **Done when:** a game can be played by scripted WebSocket clients.
 
