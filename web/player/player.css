@@ -1,0 +1,42 @@
+/* Guessing screen: picture left, map right, controls below (stacked on phones). */
+.guess-layout {
+  display: grid;
+  height: 100vh;
+  min-height: 560px; /* very short windows scroll instead of squashing the map */
+  gap: 12px;
+  padding: 12px;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  grid-template-areas:
+    "head head"
+    "pic  map"
+    "ctrl ctrl";
+}
+.guess-head { grid-area: head; display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+.guess-head .countdown { font-size: 2em; }
+.guess-picture { grid-area: pic; min-height: 0; }
+.guess-map { grid-area: map; min-height: 0; }
+.guess-map .map { height: 100%; min-height: 0; cursor: crosshair; }
+.guess-map .map.locked { cursor: default; opacity: .75; }
+
+.guess-controls { grid-area: ctrl; display: flex; flex-wrap: wrap; gap: 12px 24px; align-items: center; justify-content: space-between; }
+.year-row { display: flex; align-items: center; gap: 8px; flex: 1 1 360px; }
+.year-row input[type="range"] { flex: 1; accent-color: var(--gold); min-width: 120px; }
+.year-row input[type="range"].unset { opacity: .5; }
+#year-value { min-width: 7ch; font-size: 1.8em; font-weight: 700; color: var(--gold); text-align: center; font-variant-numeric: tabular-nums; }
+#year-value.unset { font-size: .95em; font-weight: 400; color: var(--muted); }
+.submit-row { display: flex; align-items: center; gap: 12px; }
+
+@media (max-width: 800px) {
+  .guess-layout {
+    height: auto;
+    min-height: 100vh;
+    grid-template-columns: 1fr;
+    grid-template-rows: auto 30vh 42vh auto;
+    grid-template-areas: "head" "pic" "map" "ctrl";
+  }
+  .year-row { flex-wrap: wrap; flex-basis: 100%; }
+  #year-value { order: -1; width: 100%; }
+  .submit-row { width: 100%; justify-content: space-between; }
+  .submit-row button { white-space: nowrap; }
+}

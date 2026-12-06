@@ -1,0 +1,43 @@
+/* Host screen: big-screen friendly, control bar fixed at the bottom. */
+body.host { font-size: 18px; }
+.host-main { padding-bottom: 76px; }
+.host-main .center { min-height: calc(100vh - 76px); }
+
+.host-controls {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  justify-content: center;
+  align-items: center;
+  padding: 12px 16px;
+  background: #0b1f15ee;
+  border-top: 1px solid #ffffff22;
+  z-index: 1500;
+}
+.host-controls button { font-size: 1.05em; }
+#phase-label { margin-right: auto; }
+
+.join-url { font-size: 1.6em; color: var(--gold); font-weight: 700; user-select: all; word-break: break-all; }
+.chip .kick { background: transparent; border: 0; padding: 0 .2em; color: var(--muted); font-size: 1.1em; line-height: 1; }
+.chip .kick:hover:not(:disabled) { background: transparent; color: var(--accent-2); }
+
+.host-guess {
+  display: grid;
+  grid-template-columns: minmax(0, 3fr) minmax(260px, 1fr);
+  gap: 16px;
+  padding: 16px;
+  height: calc(100vh - 76px);
+}
+.host-guess .picture { height: 100%; }
+.host-side { display: flex; flex-direction: column; gap: 16px; align-items: center; justify-content: center; text-align: center; }
+.big-countdown { font-size: 7em; line-height: 1; }
+
+@media (max-width: 800px) {
+  .host-guess { grid-template-columns: 1fr; height: auto; }
+  .host-guess .picture { height: 50vh; }
+  .big-countdown { font-size: 4em; }
+}

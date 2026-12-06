@@ -3,7 +3,14 @@ from pathlib import Path
 import pytest
 
 from guesstimer.config import load_config
-from guesstimer.game import MAX_NAME_LENGTH, PLAYER_COLORS, Game, GameError, Phase
+from guesstimer.game import (
+    MAX_NAME_LENGTH,
+    PLAYER_COLORS,
+    RECONNECT_GRACE_SECONDS,
+    Game,
+    GameError,
+    Phase,
+)
 from guesstimer.pictures import Picture
 from guesstimer.scoring import ScoringRules
 
@@ -179,13 +186,32 @@ def test_round_closes_when_all_connected_players_submitted(game, two_players):
     assert alice.total == 200 and bob.total == results[bob.id].total
 
 
-def test_disconnected_player_does_not_block_round(game, two_players):
+def test_disconnected_player_blocks_round_only_for_grace_period(game, two_players, clock):
     alice, bob = two_players
     game.start_game()
     game.submit(alice.id, *exact(PICTURES[0]))
-    game.disconnect(bob.id)  # last unsubmitted player leaves -> round closes
+    game.disconnect(bob.id)  # last unsubmitted player leaves
+    assert game.phase is Phase.GUESSING
+    clock.advance(RECONNECT_GRACE_SECONDS - 0.1)
+    assert game.check_timer() is False
+    clock.advance(0.1)
+    assert game.check_timer() is True
     assert game.phase is Phase.GUESSES_SHOWN
     assert not game.current_round.results[bob.id].valid
+
+
+def test_reload_within_grace_period_keeps_round_open(game, two_players, clock):
+    alice, bob = two_players
+    game.start_game()
+    game.submit(alice.id, *exact(PICTURES[0]))
+    game.disconnect(bob.id)  # page reload ...
+    clock.advance(1)
+    game.join("", bob.token)  # ... and back
+    clock.advance(RECONNECT_GRACE_SECONDS * 2)
+    assert game.check_timer() is False
+    assert game.phase is Phase.GUESSING
+    game.submit(bob.id, 1950, 1.0, 2.0)
+    assert game.phase is Phase.GUESSES_SHOWN
 
 
 def test_round_does_not_close_when_everyone_disconnects(game, two_players):
@@ -362,7 +388,7 @@ def test_full_game_with_final_reveal(game, clock):
 
     # Round 1: Alice perfect, Bob okay, Carol nothing.
     play_round(game, [(alice, exact(PICTURES[0])), (bob, (1980, 48.85, 2.35)), (carol, None)])
-    assert game.current_round.previous_positions == {alice.id: 1, bob.id: 1, carol.id: 1}
+    assert game.current_round.previous_positions == {}  # no movement arrows after round 1
     game.next_picture()
 
     # Round 2: Carol perfect.

@@ -105,6 +105,14 @@ def create_app(
     app.state.game = game
     app.state.connections = manager
 
+    @app.middleware("http")
+    async def revalidate_pages_and_static(request, call_next):
+        # Browsers must re-check pages and JS/CSS on every load (cheap 304 if unchanged),
+        # otherwise an updated game can run with a stale cached script.
+        response = await call_next(request)
+        response.headers.setdefault("Cache-Control", "no-cache")
+        return response
+
     # --- HTTP -----------------------------------------------------------------------
 
     @app.get("/", include_in_schema=False)

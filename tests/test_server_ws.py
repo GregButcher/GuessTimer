@@ -265,7 +265,7 @@ def test_full_game(client, pictures, clock):
     state = next_state(host, "round_scoreboard")
     board = state["scoreboard"]
     assert [row["player_id"] for row in board] == [a_id, b_id]
-    assert board[0] == {"player_id": a_id, "position": 1, "previous_position": 1,
+    assert board[0] == {"player_id": a_id, "position": 1, "previous_position": None,
                         "round_points": 200, "total": 200}
 
     # Round 2: nobody guesses, host ends it early.

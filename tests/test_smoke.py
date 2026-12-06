@@ -22,9 +22,14 @@ def test_runs_on_python_310_or_newer():
 
 def test_pages_are_served(client):
     assert client.get("/api/health").json()["status"] == "ok"
-    assert "Player screen" in client.get("/").text
-    assert "Host screen" in client.get("/host").text
-    assert client.get("/static/shared/theme.css").status_code == 200
+    assert "/static/player/player.js" in client.get("/").text
+    assert "/static/host/host.js" in client.get("/host").text
+    for path in (
+        "shared/theme.css", "shared/common.js", "shared/ws.js", "shared/map.js",
+        "shared/timeline.js", "shared/views.js", "player/player.js", "player/player.css",
+        "host/host.js", "host/host.css",
+    ):
+        assert client.get(f"/static/{path}").status_code == 200, path
 
 
 def test_favicon_is_served(client):
@@ -34,6 +39,11 @@ def test_favicon_is_served(client):
     assert client.get("/static/shared/favicon.svg").status_code == 200
     assert 'rel="icon"' in client.get("/").text
     assert 'rel="icon"' in client.get("/host").text
+
+
+def test_browsers_revalidate_pages_and_scripts(client):
+    for path in ("/", "/host", "/static/player/player.js", "/static/shared/theme.css"):
+        assert client.get(path).headers["cache-control"] == "no-cache", path
 
 
 def test_no_picture_served_in_lobby(client):

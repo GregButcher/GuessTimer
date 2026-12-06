@@ -67,6 +67,21 @@ The console prints:
 - the **player URL** – share it with the players,
 - the **host URL** including the host key – open it yourself, do not share it.
 
+## Playing
+
+1. The host opens the **host URL** (it contains the key) and leaves it on the big screen.
+2. Players open the **player URL**, enter a name and wait in the lobby.
+3. The host presses **Start game** and then steps through each picture with the buttons at
+   the bottom: *Reveal answer* → *Show scoreboard* → *Next picture* … → *Final results* →
+   *Reveal next* (last place first).
+
+A player who reloads the page or loses the connection comes back into the same seat.
+
+### Testing with several players on one computer
+
+Each browser tab normally shares one seat. Add `?slot=` to give a tab its own seat, e.g.
+`http://localhost:8000/?slot=1`, `http://localhost:8000/?slot=2`.
+
 ## Development
 
 ```powershell

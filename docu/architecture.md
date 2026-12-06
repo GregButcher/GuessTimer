@@ -33,7 +33,7 @@ talk over `localhost`.
 | Validation / models | **Pydantic v2** | Config validation and typed WebSocket messages. |
 | Real-time transport | **WebSockets** (JSON messages) | Server pushes state changes and timer ticks instantly to all screens. |
 | Frontend | Vanilla **HTML/CSS/JavaScript** (ES modules) | No Node/npm toolchain needed; easy to tweak. |
-| Map | **Leaflet 1.9.x**, vendored into the repo | Zoom/pan, markers, lines. Vendored so it works without a CDN. |
+| Map | **Leaflet 1.9.4**, loaded from the unpkg CDN with Subresource Integrity hashes | Zoom/pan, markers, lines. The server needs internet for the map tiles anyway, so the CDN adds no new requirement; the integrity hash guarantees the exact file. |
 | Map background | **Online OpenStreetMap tiles** (decided). Offline GeoJSON is a possible later option. | Detailed map with city names; the server needs internet access. Tile URL configurable. |
 | Tests | **pytest**, **httpx** (FastAPI `TestClient`) | Scoring, game state machine, config, WebSocket flow. |
 
@@ -84,8 +84,7 @@ GuessTimer/
 ├── web/
 │   ├── player/  index.html, player.js, player.css
 │   ├── host/    index.html, host.js, host.css
-│   ├── shared/  ws.js (reconnecting socket), map.js, timeline.js, scoreboard.js, theme.css
-│   └── vendor/  leaflet/
+│   └── shared/  theme.css, common.js, ws.js, map.js, timeline.js, views.js, favicon.svg
 ├── tests/
 │   ├── test_scoring.py
 │   ├── test_game.py
@@ -341,8 +340,11 @@ opened the game in another window (the older window is closed, the newer one kee
   timer instead of closing immediately.
 * Each Windows account has its own browser profile, so the reconnect token in `localStorage`
   is per player even though everyone uses the same machine.
-* **"Everyone submitted"** counts *connected* players only, so one dropped phone does not
-  stall the round until the timer ends.
+* **"Everyone submitted"** waits for connected players, plus disconnected players for a
+  **5-second grace period** (`RECONNECT_GRACE_SECONDS`). A page reload therefore doesn't end
+  the round for everyone, while a player who really left doesn't stall it until the timer ends.
+* **Several players in one browser (testing)**: the seat token is stored per `?slot=` URL
+  parameter, e.g. `http://localhost:8000/?slot=2` gives a tab its own seat.
 
 ## 13. Host screen security
 
@@ -364,14 +366,28 @@ can't tell the host from a player. Instead the host screen is protected by a **h
 
 ## 14. Frontend overview
 
-* **Shared**: `ws.js` (auto-reconnecting socket, message dispatch), `map.js` (Leaflet setup,
-  coloured markers, guess→answer lines, fit-bounds), `timeline.js` (SVG/CSS horizontal axis
-  `year_min…year_max` with coloured dots, answer marker), `scoreboard.js` (animated table).
-* **Player page**: layout optimised for phones as well as laptops – picture on top (tap to
-  view fullscreen), map below, slider + big year label, Submit button, countdown.
-* **Host page**: large-screen layout – picture, big timer, submission status, control buttons.
-* **Theme**: original Christmas styling (snowfall, warm red/green palette, festive fonts).
-  Original look – no assets, logos or UI copied from existing commercial guessing games.
+Plain ES modules, no build step. Every screen re-renders from the latest `state` snapshot.
+
+* **Shared** (`web/shared/`):
+  * `common.js` – DOM helper, safe `localStorage`, view switching, toasts, formatting, lightbox.
+  * `ws.js` – auto-reconnecting socket (backoff up to 5 s); stops on close codes 4401/4403/4409.
+  * `map.js` – Leaflet setup, `GuessMap` (click to place a marker), `ResultMap` (coloured
+    markers with name labels, answer star, dashed guess→answer lines drawn the short way
+    across the date line, fit-to-bounds once per round/phase).
+  * `timeline.js` – horizontal year axis with coloured dots, stacked in lanes when close, and
+    the answer line.
+  * `views.js` – `ResultsView`, `ScoreboardView` (movement arrows from round 2 on),
+    `FinalView` (rows filled bottom-up, hidden rows shown as 🎁 ???).
+* **Player page**: picture left / map right with slider and Submit below on laptops; stacked
+  on phones. The year slider starts *unset* ("Move the slider"), ± buttons for exact years,
+  drafts are sent 300 ms after the last change, and a reloaded page restores the guess.
+* **Host page**: big-screen layout with a large countdown and submission chips; a fixed
+  control bar shows only the buttons valid in the current phase and blocks double clicks
+  until the next state arrives. Host key from `#key=` (removed from the address bar) or a prompt.
+* **Caching**: every HTTP response is sent with `Cache-Control: no-cache` (the round image with
+  `no-store`), so browsers always pick up updated scripts after a server update.
+* **Theme**: original Christmas styling (warm red/green/gold palette). Original look – no
+  assets, logos or UI copied from existing commercial guessing games. More polish in phase 7.
 
 ## 15. Testing strategy
 
@@ -380,4 +396,4 @@ can't tell the host from a player. Instead the host screen is protected by a **h
 | Unit | `scoring.py` (exact hit = 100, worst case = 0, round-up, clamping, example values from §10), config validation, manifest validation. |
 | State machine | `game.py` with a fake clock: full game loop, invalid transitions rejected, timeout, all-submitted early end, reconnect, ties. |
 | Integration | FastAPI `TestClient` WebSocket test: host + 2 players play a 2-picture game end-to-end. |
-| Manual | Several browser windows / phones on LAN; checklist in [plan.md](plan.md). |
+| Manual | Host + several player tabs (`?slot=N`) in one browser, later several RDP sessions; checklist in [plan.md](plan.md). |

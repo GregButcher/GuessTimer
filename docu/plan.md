@@ -62,27 +62,29 @@ for decisions still pending. Each phase ends in something runnable/testable.
 **Done when:** a game can be played by scripted WebSocket clients.
 
 ## Phase 5 – Player GUI
-- [ ] `shared/ws.js` with auto-reconnect and token in `localStorage`.
-- [ ] Lobby view: name entry, waiting screen, scoring disclaimer, error messages
-      (full / name taken / game already running).
-- [ ] Guessing view: picture (tap to enlarge), Leaflet map with click-to-place / move marker,
-      year slider starting "unset", big year label, countdown, Submit (enabled when both set),
-      "submitted – waiting for others" state.
-- [ ] Results views: timeline, all markers, answer reveal with lines + points, scoreboard.
-- [ ] Final reveal view.
-- [ ] Responsive layout (phone portrait + laptop).
+- [x] `shared/ws.js` with auto-reconnect and token in `localStorage` (per `?slot=` for testing).
+- [x] Lobby view: name entry, waiting screen, scoring disclaimer, error messages
+      (full / name taken / game already running), kicked / opened-elsewhere screens.
+- [x] Guessing view: picture (tap to enlarge), Leaflet map with click-to-place / move marker,
+      year slider starting "unset" with ± buttons, big year label, countdown, Submit (enabled
+      when both set), "submitted – waiting for others" state, guess restored after reload.
+- [x] Results views: timeline, all markers, answer reveal with lines + points, scoreboard.
+- [x] Final reveal view.
+- [x] Responsive layout (phone portrait + laptop), checked at 375 px and 1280 px.
+- [x] Server: 5 s reconnect grace period so a reload doesn't end the round; no movement
+      arrows after round 1; `Cache-Control: no-cache` so updated scripts are always loaded.
 
-**Done when:** a player can play a full game against the scripted host.
+**Done when:** a player can play a full game against the scripted host. ✔ (played in the browser)
 
 ## Phase 6 – Host GUI
-- [ ] Host key handling: read from URL fragment, store in `localStorage`, key prompt if missing/wrong.
-- [ ] Lobby: player list (live), join URL, scoring disclaimer, **Start**.
-- [ ] Guessing: picture, large countdown, submitted indicators.
-- [ ] Results: timeline + map, **Reveal answer**, **Show scoreboard**, **Next picture** /
-      **Final results**, **Reveal next** during the final reveal.
-- [ ] Big-screen friendly typography.
+- [x] Host key handling: read from URL fragment, store in `localStorage`, key prompt if missing/wrong.
+- [x] Lobby: player list (live) with remove buttons, join URL, scoring disclaimer, **Start**.
+- [x] Guessing: picture, large countdown, submitted indicators, **End round now**.
+- [x] Results: timeline + map, **Reveal answer**, **Show scoreboard**, **Next picture** /
+      **Final results**, **Reveal next** during the final reveal, **New game** at the end.
+- [x] Big-screen friendly typography; double clicks blocked until the next state arrives.
 
-**Done when:** a full game runs with real host + player browsers on one machine.
+**Done when:** a full game runs with real host + player browsers on one machine. ✔
 
 ## Phase 7 – Christmas polish
 - [ ] Theme: palette, fonts, snowfall animation, festive scoreboard (e.g. winner gets a star).

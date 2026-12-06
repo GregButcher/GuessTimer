@@ -21,6 +21,10 @@ from guesstimer.scoring import RankEntry, RoundScore, ScoringRules, rank_players
 
 MAX_NAME_LENGTH = 20
 
+# A player who disconnects mid-round still holds the round open this long, so a page
+# reload or a short network hiccup doesn't end the round for everyone.
+RECONNECT_GRACE_SECONDS = 5
+
 # Distinct, festive-friendly marker colours; generated hues are used beyond this list.
 PLAYER_COLORS = [
     "#e6194b", "#3cb44b", "#4363d8", "#f58231", "#911eb4", "#42d4f4",
@@ -55,6 +59,7 @@ class Player:
     color: str
     connected: bool = True
     total: int = 0
+    disconnected_at: Optional[float] = None
 
 
 @dataclass
@@ -170,6 +175,7 @@ class Game:
             player = self.player_by_token(token)
             if player is not None:
                 player.connected = True
+                player.disconnected_at = None
                 return player
 
         if self.phase is not Phase.LOBBY:
@@ -195,8 +201,9 @@ class Game:
     def disconnect(self, player_id: str) -> None:
         player = self._player(player_id)
         player.connected = False
-        if self.phase is Phase.GUESSING:
-            self._close_round_if_everyone_submitted()
+        player.disconnected_at = self._clock()
+        # The round is not closed here: the player gets RECONNECT_GRACE_SECONDS to come
+        # back first; check_timer() closes it afterwards if everyone else has submitted.
 
     def kick_player(self, player_id: str) -> None:
         self._require(Phase.LOBBY)
@@ -282,11 +289,14 @@ class Game:
     # ------------------------------------------------------------------ timer
 
     def check_timer(self) -> bool:
-        """Close the round if its time is up. Returns True if the round was closed."""
-        if self.phase is Phase.GUESSING and self._clock() >= self.current_round.deadline:
+        """Close the round if its time is up, or if the only players still missing are
+        disconnected ones whose grace period has run out. Returns True if it closed."""
+        if self.phase is not Phase.GUESSING:
+            return False
+        if self._clock() >= self.current_round.deadline:
             self._close_round()
             return True
-        return False
+        return self._close_round_if_everyone_submitted()
 
     # ------------------------------------------------------------------ internals
 
@@ -301,16 +311,31 @@ class Game:
         )
         self.phase = Phase.GUESSING
 
-    def _close_round_if_everyone_submitted(self) -> None:
-        connected = self.connected_players()
+    def _waiting_for(self, player: Player) -> bool:
+        """Whether the round should still wait for this player's guess."""
+        if player.connected:
+            return True
+        return (
+            player.disconnected_at is not None
+            and self._clock() - player.disconnected_at < RECONNECT_GRACE_SECONDS
+        )
+
+    def _close_round_if_everyone_submitted(self) -> bool:
+        waiting = [p for p in self.players.values() if self._waiting_for(p)]
         submitted = set(self.submitted_ids())
-        if connected and all(p.id in submitted for p in connected):
+        # Nobody left to wait for (everyone gone) -> let the timer run out instead.
+        if waiting and all(p.id in submitted for p in waiting):
             self._close_round()
+            return True
+        return False
 
     def _close_round(self) -> None:
         current = self.current_round
         picture = current.picture
-        current.previous_positions = {entry.player_id: entry.position for entry in self.ranking()}
+        # Before the first round everyone is tied at 0, so there is no meaningful "previous
+        # position" to compare against (it would show everyone but the leader as dropping).
+        if current.index > 0:
+            current.previous_positions = {e.player_id: e.position for e in self.ranking()}
 
         for player in self.players.values():
             guess = current.guess_of(player.id)

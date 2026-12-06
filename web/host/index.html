@@ -5,12 +5,82 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>GuessTimer – Host</title>
   <link rel="icon" type="image/svg+xml" href="/static/shared/favicon.svg">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+        integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
   <link rel="stylesheet" href="/static/shared/theme.css">
+  <link rel="stylesheet" href="/static/host/host.css">
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+          integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+  <script type="module" src="/static/host/host.js"></script>
 </head>
-<body>
-  <main class="placeholder">
-    <h1>GuessTimer 🎄 Host</h1>
-    <p>Host screen – coming in phase 6.</p>
+<body class="host">
+  <div id="conn-banner" class="banner" hidden>Connection lost – reconnecting…</div>
+
+  <main class="host-main">
+    <section data-view="connecting" class="center">
+      <p class="muted">Connecting…</p>
+    </section>
+
+    <section data-view="key" class="center" hidden>
+      <form id="key-form" class="panel stack narrow">
+        <h1 class="brand">GuessTimer 🎄 Host</h1>
+        <p>Enter the host key shown in the server console.</p>
+        <input id="key-input" type="password" autocomplete="off" required>
+        <button type="submit">Open host screen</button>
+        <p id="key-error" class="error"></p>
+      </form>
+    </section>
+
+    <section data-view="lobby" class="center" hidden>
+      <div class="panel stack board-panel">
+        <h1 class="brand">GuessTimer 🎄</h1>
+        <p>Players join at</p>
+        <p id="join-url" class="join-url"></p>
+        <h3 id="lobby-count"></h3>
+        <ul id="lobby-players" class="chips"></ul>
+        <p id="lobby-disclaimer" class="disclaimer"></p>
+      </div>
+    </section>
+
+    <section data-view="guessing" class="host-guess" hidden>
+      <img id="guess-img" class="picture" alt="Picture to guess – click to enlarge">
+      <aside class="host-side panel">
+        <p id="round-label" class="muted"></p>
+        <p id="countdown" class="countdown big-countdown"></p>
+        <p id="submit-status"></p>
+        <ul id="guess-players" class="chips"></ul>
+      </aside>
+    </section>
+
+    <section data-view="results" id="results-root" hidden></section>
+
+    <section data-view="scoreboard" class="center" hidden>
+      <div class="panel stack board-panel">
+        <h2 id="scoreboard-title"></h2>
+        <div id="scoreboard-root"></div>
+      </div>
+    </section>
+
+    <section data-view="final" class="center" hidden>
+      <div class="panel stack board-panel">
+        <h1 id="final-title" class="brand"></h1>
+        <div id="final-root"></div>
+      </div>
+    </section>
   </main>
+
+  <footer id="controls" class="host-controls" hidden>
+    <span id="phase-label" class="muted"></span>
+    <button id="btn-start" data-action="start_game" hidden>Start game</button>
+    <button id="btn-end" data-action="end_round" class="secondary" hidden>End round now</button>
+    <button id="btn-reveal" data-action="reveal_answer" hidden>Reveal answer</button>
+    <button id="btn-scoreboard" data-action="show_scoreboard" class="secondary" hidden>Show scoreboard</button>
+    <button id="btn-next" data-action="next_picture" hidden>Next picture</button>
+    <button id="btn-final" data-action="show_final" hidden>Final results</button>
+    <button id="btn-reveal-rank" data-action="reveal_next_rank" hidden>Reveal next</button>
+    <button id="btn-new" data-action="new_game" class="secondary" hidden>New game</button>
+  </footer>
+
+  <div id="toasts"></div>
 </body>
 </html>
