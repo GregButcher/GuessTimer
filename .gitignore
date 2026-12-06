@@ -1,0 +1,14 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+
+# Local configuration (may contain host_key and local paths)
+config.json
+
+# Editors / OS
+.vscode/
+.idea/
+Thumbs.db
+.DS_Store

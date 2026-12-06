@@ -1,0 +1,14 @@
+{
+  "pictures_dir": "D:/Pictures/ChristmasGame",
+  "max_players": 10,
+  "round_time_seconds": 60,
+  "year_min": 1900,
+  "year_max": 2025,
+
+  "bind_host": "127.0.0.1",
+  "port": 8000,
+  "host_key": null,
+  "year_decay_years": 15,
+  "location_decay_km": 2000,
+  "map_tile_url": "https://tile.openstreetmap.org/{z}/{x}/{y}.png"
+}
