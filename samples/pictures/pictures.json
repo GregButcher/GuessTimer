@@ -1,0 +1,34 @@
+[
+  {
+    "file": "sample_1.png",
+    "year": 1989,
+    "lat": 52.5163,
+    "lon": 13.3777,
+    "title": "Fall of the Berlin Wall",
+    "description": "Placeholder image. Crowds celebrate at the Brandenburg Gate, Berlin."
+  },
+  {
+    "file": "sample_2.png",
+    "year": 1969,
+    "lat": 28.5729,
+    "lon": -80.649,
+    "title": "Apollo 11 launch",
+    "description": "Placeholder image. Saturn V lifts off from Kennedy Space Center, Florida."
+  },
+  {
+    "file": "sample_3.png",
+    "year": 1973,
+    "lat": -33.8568,
+    "lon": 151.2153,
+    "title": "Sydney Opera House opens",
+    "description": "Placeholder image. Opening ceremony of the Sydney Opera House."
+  },
+  {
+    "file": "sample_4.png",
+    "year": 1937,
+    "lat": 37.8199,
+    "lon": -122.4783,
+    "title": "Golden Gate Bridge opens",
+    "description": "Placeholder image. Pedestrian day on the new Golden Gate Bridge, San Francisco."
+  }
+]

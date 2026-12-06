@@ -7,6 +7,7 @@ import sys
 import uvicorn
 
 from guesstimer.config import ConfigError, load_config
+from guesstimer.pictures import PictureError, load_pictures
 from guesstimer.server import create_app
 
 
@@ -17,7 +18,8 @@ def main(argv=None) -> int:
 
     try:
         config = load_config(args.config)
-    except ConfigError as exc:
+        pictures = load_pictures(config.pictures_dir, config.year_min, config.year_max)
+    except (ConfigError, PictureError) as exc:
         print(f"ERROR: {exc}", file=sys.stderr)
         return 1
 
@@ -28,13 +30,14 @@ def main(argv=None) -> int:
     print(
         "\n"
         "  GuessTimer is starting\n"
+        f"  Pictures   : {len(pictures)} loaded from {config.pictures_dir}\n"
         f"  Player URL : {base_url}/\n"
         f"  Host URL   : {base_url}/host#key={host_key}\n"
         "  (Keep the host URL to yourself - it controls the game.)\n",
         flush=True,
     )
 
-    uvicorn.run(create_app(config, host_key), host=config.bind_host, port=config.port, log_level="info")
+    uvicorn.run(create_app(config, host_key, pictures),host=config.bind_host, port=config.port, log_level="info")
     return 0
 
 

@@ -146,7 +146,7 @@ so the folder also contains a manifest **`pictures.json`** (decided). `title` an
 ```
 
 * All pictures are used, in manifest order (decided).
-* Validated at start-up: file exists, supported extension (`.jpg .jpeg .png .webp .gif`),
+* Validated at start-up: file exists, supported extension (`.jpg .jpeg .png` only, case-insensitive),
   `-90 ≤ lat ≤ 90`, `-180 ≤ lon ≤ 180`, `year_min ≤ year ≤ year_max`.
 * Images are served through **`/api/round-image`**, which only returns the *current* round's
   image. Real filenames and paths are never exposed (a filename like `moon_1969.jpg` would

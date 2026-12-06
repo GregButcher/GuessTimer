@@ -31,6 +31,31 @@ Edit `config.json` – at least set `pictures_dir` to the absolute path of your 
 | `year_decay_years` / `location_decay_km` | Steepness of the scoring curves |
 | `map_tile_url` | Leaflet tile URL template |
 
+## Pictures
+
+`pictures_dir` must contain the images (`.jpg`, `.jpeg` or `.png` only) and a
+`pictures.json` manifest. Pictures are played in manifest order; `title` and `description`
+are optional:
+
+```json
+[
+  {
+    "file": "IMG_0042.jpg",
+    "year": 1969,
+    "lat": 28.5729,
+    "lon": -80.6490,
+    "title": "Apollo 11 launch",
+    "description": "Saturn V lifts off from Kennedy Space Center."
+  }
+]
+```
+
+Every `year` must be within `year_min`–`year_max`. A placeholder set for testing is in
+[samples/pictures](samples/pictures) (regenerate with `python samples/generate_samples.py`).
+
+> On a shared Windows server, restrict the picture folder with NTFS permissions so other
+> accounts cannot read the answers in `pictures.json`.
+
 ## Run
 
 ```powershell

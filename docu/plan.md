@@ -15,14 +15,15 @@ for decisions still pending. Each phase ends in something runnable/testable.
 **Done when:** the server starts on 3.10 and serves a placeholder page.
 
 ## Phase 1 – Config & pictures
-- [ ] `config.py`: Pydantic model, absolute-path check, `year_min < year_max`, optional keys
+- [x] `config.py`: Pydantic model, absolute-path check, `year_min < year_max`, optional keys
       (`host_key`, `year_decay_years`, `location_decay_km`, `map_tile_url`) with defaults,
       readable errors.
-- [ ] `pictures.py`: read `pictures.json` from `pictures_dir`, validate each entry
-      (file exists, extension, lat/lon range, year within slider range).
-- [ ] Sample picture set (3–4 public-domain photos + manifest) for development, kept outside
-      the repo or under `samples/`.
-- [ ] Tests: `test_config.py`, manifest validation tests.
+- [x] `pictures.py`: read `pictures.json` from `pictures_dir`, validate each entry
+      (file exists, extension, lat/lon range, year within slider range, plain file name,
+      no duplicates). All problems reported together.
+- [x] Sample picture set under `samples/pictures`: generated placeholder images + manifest
+      with real events (`samples/generate_samples.py`).
+- [x] Tests: `test_config.py`, `test_pictures.py`.
 
 **Done when:** bad configs/manifests produce clear errors; good ones load.
 
